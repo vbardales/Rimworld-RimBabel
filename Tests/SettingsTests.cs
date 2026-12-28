@@ -58,6 +58,13 @@ internal static partial class Program
         try { EngineFactory.Create(new EngineConfig(), new FakeHttp()); } catch (InvalidOperationException) { refused = true; }
         Check(refused, "config: an incomplete configuration is refused instead of making a broken engine");
 
+        // The request timeout: documented default and range, clamped wherever it is read.
+        Check(new EngineConfig().TimeoutSeconds == 300, "config: the timeout starts at the default 300 s");
+        Check(EngineConfig.MinTimeoutSeconds == 30 && EngineConfig.MaxTimeoutSeconds == 3600, "config: the timeout range is 30-3600 s");
+        Check(EngineConfig.ClampTimeout(5) == 30 && EngineConfig.ClampTimeout(30) == 30 && EngineConfig.ClampTimeout(300) == 300
+            && EngineConfig.ClampTimeout(3600) == 3600 && EngineConfig.ClampTimeout(99999) == 3600,
+            "config: the timeout is clamped to 30-3600 s (5 -> 30, 99999 -> 3600)");
+
         int ignored;
         var d = LineLists.ParseDictionary("# comment\ncolonist = colon\n\n  home  =  maison \nbroken\n= nothing\nnothing =\nsum = a = b\r\nlast = fin", out ignored);
         Check(d.Count == 4 && ignored == 3, "lists: dictionary lines are read, comments skipped, three bad lines counted (" + d.Count + "/" + ignored + ")");

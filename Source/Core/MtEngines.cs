@@ -99,13 +99,15 @@ namespace RimBabel.Core
     {
         private readonly IHttp http;
         private readonly string url, key;
+        private readonly int timeoutMs;
 
         public string Name { get { return "libretranslate"; } }
 
-        public LibreTranslateEngine(IHttp http, string url, string key)
+        public LibreTranslateEngine(IHttp http, string url, string key, int timeoutMs = EngineConfig.DefaultTimeoutSeconds * 1000)
         {
             if (string.IsNullOrWhiteSpace(url)) throw new ArgumentException("A LibreTranslate address is required.");
             this.http = http; this.url = url.Trim().TrimEnd(new[] { '/' }); this.key = (key ?? "").Trim();
+            this.timeoutMs = timeoutMs;
         }
 
         public string[] Translate(string[] texts, string fromLanguage, string toLanguage, IList<KeyValuePair<string, string>> glossary)
@@ -115,7 +117,7 @@ namespace RimBabel.Core
             if (to == "no") to = "nb";
             var body = new Dictionary<string, object> { { "q", texts.Cast<object>().ToList() }, { "source", from }, { "target", to }, { "format", "text" } };
             if (key.Length > 0) body["api_key"] = key;
-            HttpReply reply = http.PostJson(url + "/translate", new Dictionary<string, string>(), Json.Write(body), 120000);
+            HttpReply reply = http.PostJson(url + "/translate", new Dictionary<string, string>(), Json.Write(body), timeoutMs);
             if (reply.Status < 200 || reply.Status >= 300) throw new EngineException(MtHelpers.Fail(Name, reply, key));
             return MtHelpers.Parse(Name, () =>
             {

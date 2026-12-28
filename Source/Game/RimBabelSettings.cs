@@ -18,6 +18,7 @@ namespace RimBabel.Game
         public string openAiModel = "";
         public string openAiUrl = EngineConfig.DefaultOpenAiUrl;
         public int batchSize = EngineConfig.DefaultBatchSize;
+        public int timeoutSeconds = EngineConfig.DefaultTimeoutSeconds;
         public string googleKey = "";
         public string libreUrl = EngineConfig.DefaultLibreUrl;
         public string libreKey = "";
@@ -46,7 +47,7 @@ namespace RimBabel.Game
             {
                 Kind = engine, DeepLKey = deeplKey ?? "", AnthropicKey = anthropicKey ?? "", OpenAiKey = openAiKey ?? "",
                 AnthropicModel = anthropicModel ?? "", OpenAiModel = openAiModel ?? "", OpenAiUrl = openAiUrl ?? "",
-                BatchSize = batchSize,
+                BatchSize = batchSize, TimeoutSeconds = EngineConfig.ClampTimeout(timeoutSeconds),
                 GoogleKey = googleKey ?? "", LibreUrl = libreUrl ?? "", LibreKey = libreKey ?? "", MyMemoryEmail = myMemoryEmail ?? "",
                 YandexKey = yandexKey ?? "", YandexFolder = yandexFolder ?? "",
             };
@@ -63,6 +64,7 @@ namespace RimBabel.Game
             myMemoryEmail = "";
             yandexFolder = "";
             batchSize = EngineConfig.DefaultBatchSize;
+            timeoutSeconds = EngineConfig.DefaultTimeoutSeconds;
             author = "";
             sourceLanguage = "English";
             targetLanguage = "";
@@ -83,6 +85,7 @@ namespace RimBabel.Game
             Scribe_Values.Look(ref openAiModel, "openAiModel", "");
             Scribe_Values.Look(ref openAiUrl, "openAiUrl", EngineConfig.DefaultOpenAiUrl);
             Scribe_Values.Look(ref batchSize, "batchSize", EngineConfig.DefaultBatchSize);
+            Scribe_Values.Look(ref timeoutSeconds, "timeoutSeconds", EngineConfig.DefaultTimeoutSeconds);
             Scribe_Values.Look(ref googleKey, "googleKey", "");
             Scribe_Values.Look(ref libreUrl, "libreUrl", EngineConfig.DefaultLibreUrl);
             Scribe_Values.Look(ref libreKey, "libreKey", "");
@@ -121,6 +124,8 @@ namespace RimBabel.Game
             blacklistText = Hashing.Normalize(blacklistText);
             if (batchSize < 1) batchSize = 1;
             if (batchSize > 100) batchSize = 100;
+            // A value read back out of range (a hand-edited file) must not reach the page or an engine.
+            timeoutSeconds = EngineConfig.ClampTimeout(timeoutSeconds);
         }
     }
 }

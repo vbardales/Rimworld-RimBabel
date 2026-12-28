@@ -21,6 +21,11 @@ namespace RimBabel.Core
         public const string DefaultLibreUrl = "http://localhost:5000";
         public const int DefaultBatchSize = 20;
 
+        /// <summary>The request timeout the engines get, in seconds: enough for a slow local model on a large mod (120 s cut one off).</summary>
+        public const int DefaultTimeoutSeconds = 300;
+        public const int MinTimeoutSeconds = 30;
+        public const int MaxTimeoutSeconds = 3600;
+
         public EngineKind Kind = EngineKind.DeepL;
         public string DeepLKey = "";
         public string AnthropicKey = "";
@@ -35,6 +40,15 @@ namespace RimBabel.Core
         public string YandexKey = "";
         public string YandexFolder = "";
         public int BatchSize = DefaultBatchSize;
+        public int TimeoutSeconds = DefaultTimeoutSeconds;
+
+        /// <summary>A timeout read from a hand-edited settings file is brought back into the slider's range.</summary>
+        public static int ClampTimeout(int seconds)
+        {
+            if (seconds < MinTimeoutSeconds) return MinTimeoutSeconds;
+            if (seconds > MaxTimeoutSeconds) return MaxTimeoutSeconds;
+            return seconds;
+        }
     }
 
     public static class EngineFactory
@@ -84,11 +98,11 @@ namespace RimBabel.Core
             {
                 case EngineKind.DeepL: return new DeepLEngine(http, c.DeepLKey);
                 case EngineKind.GoogleCloud: return new GoogleCloudEngine(http, c.GoogleKey);
-                case EngineKind.LibreTranslate: return new LibreTranslateEngine(http, c.LibreUrl, c.LibreKey);
+                case EngineKind.LibreTranslate: return new LibreTranslateEngine(http, c.LibreUrl, c.LibreKey, c.TimeoutSeconds * 1000);
                 case EngineKind.MyMemory: return new MyMemoryEngine(http, c.MyMemoryEmail);
                 case EngineKind.Yandex: return new YandexEngine(http, c.YandexKey, c.YandexFolder);
-                case EngineKind.Anthropic: return new LlmEngine(http, LlmEngine.Kind.Anthropic, c.AnthropicKey.Trim(), c.AnthropicModel.Trim(), null);
-                default: return new LlmEngine(http, LlmEngine.Kind.OpenAiCompatible, (c.OpenAiKey ?? "").Trim(), c.OpenAiModel.Trim(), c.OpenAiUrl.Trim());
+                case EngineKind.Anthropic: return new LlmEngine(http, LlmEngine.Kind.Anthropic, c.AnthropicKey.Trim(), c.AnthropicModel.Trim(), null, c.TimeoutSeconds * 1000);
+                default: return new LlmEngine(http, LlmEngine.Kind.OpenAiCompatible, (c.OpenAiKey ?? "").Trim(), c.OpenAiModel.Trim(), c.OpenAiUrl.Trim(), c.TimeoutSeconds * 1000);
             }
         }
     }

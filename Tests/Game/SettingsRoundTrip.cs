@@ -23,14 +23,14 @@ internal static partial class Program
         // First use: a file with nothing in it gives the documented defaults.
         File.WriteAllText(path, "<settings />");
         RimBabelSettings d = LoadSettings(path);
-        Check(d.engine == EngineKind.DeepL && d.batchSize == 20 && d.anthropicModel == EngineConfig.DefaultAnthropicModel, "settings: a clean configuration loads the documented defaults");
+        Check(d.engine == EngineKind.DeepL && d.batchSize == 20 && d.anthropicModel == EngineConfig.DefaultAnthropicModel && d.timeoutSeconds == 300, "settings: a clean configuration loads the documented defaults (timeout 300 s)");
         Check(d.openAiUrl == EngineConfig.DefaultOpenAiUrl && d.deeplKey == "" && d.anthropicKey == "" && d.openAiKey == "" && d.author == "" && d.targetLanguage == "" && d.outputFolder == "", "settings: no key, no author and the default folder and language on a clean configuration");
 
         // Every field survives a save and a load, including text with line breaks and unusual characters.
         var s = new RimBabelSettings
         {
             engine = EngineKind.OpenAiCompatible, deeplKey = "dk:fx", anthropicKey = "sk-ant", openAiKey = "ok",
-            anthropicModel = "claude-x", openAiModel = "qwen2.5", openAiUrl = "http://localhost:1234/v1", batchSize = 7,
+            anthropicModel = "claude-x", openAiModel = "qwen2.5", openAiUrl = "http://localhost:1234/v1", batchSize = 7, timeoutSeconds = 120,
             author = "Virginie \u00e9\u00e0", targetLanguage = "French", outputFolder = "D:\\Packages",
             dictionaryText = "colonist = colon\nhome = maison\n# note", blacklistText = "K:Name_*\nre:^D:Pawn",
         };
@@ -42,7 +42,8 @@ internal static partial class Program
         Check(back.author == "Virginie \u00e9\u00e0" && back.targetLanguage == "French" && back.outputFolder == "D:\\Packages", "settings: author, language and folder survive, accents included");
         Check(back.dictionaryText == s.dictionaryText && back.blacklistText == s.blacklistText, "settings: the dictionary and the blacklist keep their line breaks (got " + Show(back.dictionaryText) + " | file: " + Show(File.ReadAllText(path)) + ")");
         EngineConfig c = back.ToConfig();
-        Check(c.Kind == EngineKind.OpenAiCompatible && c.OpenAiModel == "qwen2.5" && c.BatchSize == 7 && c.DeepLKey == "dk:fx", "settings: ToConfig carries what the page set");
+        Check(c.Kind == EngineKind.OpenAiCompatible && c.OpenAiModel == "qwen2.5" && c.BatchSize == 7 && c.DeepLKey == "dk:fx" && c.TimeoutSeconds == 120, "settings: ToConfig carries what the page set, timeout included");
+        Check(back.timeoutSeconds == 120, "settings: the timeout survives a save and a load");
 
         // 1.1.0 settings: documented defaults, a save and a load, an empty source language brought back to English, and the reset.
         Check(d.sourceLanguage == "English" && d.reuseInstalledPacks && !d.oneModPerLanguage, "settings: the source language, the reuse of installed translations and the one-mod option start at their defaults (English, on, off)");
@@ -53,7 +54,7 @@ internal static partial class Program
         File.WriteAllText(path, "<settings><sourceLanguage></sourceLanguage></settings>");
         Check(LoadSettings(path).sourceLanguage == "English", "settings: an empty source language is brought back to English");
         s2.ResetExceptKeys();
-        Check(s2.sourceLanguage == "English" && s2.reuseInstalledPacks && !s2.oneModPerLanguage, "settings: reset restores the 1.1.0 settings");
+        Check(s2.sourceLanguage == "English" && s2.reuseInstalledPacks && !s2.oneModPerLanguage && s2.timeoutSeconds == 300, "settings: reset restores the 1.1.0 settings and the default timeout");
 
         // The keys are in the settings file, and only there: the manifest and package files are written without them.
         string manifestXml = new Manifest { Language = "French" }.ToXml();
@@ -64,10 +65,14 @@ internal static partial class Program
         Check(LoadSettings(path).batchSize == 1, "settings: a batch size below 1 is brought back to 1");
         File.WriteAllText(path, "<settings><batchSize>5000</batchSize></settings>");
         Check(LoadSettings(path).batchSize == 100, "settings: a batch size above 100 is brought back to 100");
+        File.WriteAllText(path, "<settings><timeoutSeconds>5</timeoutSeconds></settings>");
+        Check(LoadSettings(path).timeoutSeconds == 30, "settings: a timeout below 30 s is brought back to 30");
+        File.WriteAllText(path, "<settings><timeoutSeconds>99999</timeoutSeconds></settings>");
+        Check(LoadSettings(path).timeoutSeconds == 3600, "settings: a timeout above 3600 s is brought back to 3600");
 
         // Reset keeps the keys and nothing else.
         s.ResetExceptKeys();
-        Check(s.engine == EngineKind.DeepL && s.batchSize == 20 && s.author == "" && s.dictionaryText == "" && s.blacklistText == "" && s.outputFolder == "" && s.targetLanguage == "", "settings: reset restores everything on the page");
+        Check(s.engine == EngineKind.DeepL && s.batchSize == 20 && s.timeoutSeconds == 300 && s.author == "" && s.dictionaryText == "" && s.blacklistText == "" && s.outputFolder == "" && s.targetLanguage == "", "settings: reset restores everything on the page");
         Check(s.deeplKey == "dk:fx" && s.anthropicKey == "sk-ant" && s.openAiKey == "ok", "settings: reset keeps the keys");
 
         // A key is shown masked.

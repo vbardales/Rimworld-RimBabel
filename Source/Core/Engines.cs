@@ -63,7 +63,12 @@ namespace RimBabel.Core
             catch (WebException ex)
             {
                 var resp = ex.Response as HttpWebResponse;
-                if (resp == null) throw new EngineException("the service could not be reached: " + ex.Message);
+                if (resp == null)
+                {
+                    if (ex.Status == WebExceptionStatus.Timeout)
+                        throw new EngineException("no answer within " + (timeoutMs / 1000) + " s (the request timeout, Mod options > RimBabel)");
+                    throw new EngineException("the service could not be reached: " + ex.Message);
+                }
                 using (resp) return new HttpReply { Status = (int)resp.StatusCode, Body = Read(resp) };
             }
         }
@@ -106,13 +111,15 @@ namespace RimBabel.Core
         private readonly IHttp http;
         private readonly Kind kind;
         private readonly string key, model, baseUrl;
+        private readonly int timeoutMs;
 
         public string Name { get { return (kind == Kind.Anthropic ? "anthropic" : "openai-compatible") + ":" + model; } }
 
-        public LlmEngine(IHttp http, Kind kind, string key, string model, string baseUrl)
+        public LlmEngine(IHttp http, Kind kind, string key, string model, string baseUrl, int timeoutMs = EngineConfig.DefaultTimeoutSeconds * 1000)
         {
             if (string.IsNullOrWhiteSpace(model)) throw new ArgumentException("A model name is required.");
             this.http = http; this.kind = kind; this.key = key ?? ""; this.model = model;
+            this.timeoutMs = timeoutMs;
             this.baseUrl = string.IsNullOrWhiteSpace(baseUrl)
                 ? (kind == Kind.Anthropic ? "https://api.anthropic.com" : "https://api.openai.com/v1")
                 : baseUrl.TrimEnd(new[] { '/' });
@@ -150,7 +157,7 @@ namespace RimBabel.Core
                 });
             }
 
-            HttpReply reply = http.PostJson(url, headers, body, 120000);
+            HttpReply reply = http.PostJson(url, headers, body, timeoutMs);
             if (reply.Status < 200 || reply.Status >= 300)
                 throw new EngineException(Name + " answered " + reply.Status + ": " + Scrub(reply.Body, key));
 

@@ -43,6 +43,16 @@ internal static partial class Program
         catch (EngineException) { old = true; }
         Check(old, "libretranslate: a server that cannot translate a list is reported, not mis-assigned");
 
+        // The request timeout: the default 300 s, and a configured value reaching the request.
+        var libreTh = new FakeHttp { Respond = b => Ok("{\"translatedText\":[\"Bonjour\",\"Salut\"]}") };
+        new LibreTranslateEngine(libreTh, "http://localhost:5000", "").Translate(new[] { "Hello", "Hi" }, "English", "French", NoGlossary);
+        Check(libreTh.LastTimeoutMs == EngineConfig.DefaultTimeoutSeconds * 1000, "libretranslate: the default 300 s timeout (" + libreTh.LastTimeoutMs + " ms)");
+        new LibreTranslateEngine(libreTh, "http://localhost:5000", "", 90000).Translate(new[] { "Hello", "Hi" }, "English", "French", NoGlossary);
+        Check(libreTh.LastTimeoutMs == 90000, "libretranslate: the configured timeout (" + libreTh.LastTimeoutMs + " ms)");
+        var libreCfg = new EngineConfig { Kind = EngineKind.LibreTranslate, LibreUrl = "http://localhost:5000", TimeoutSeconds = 90 };
+        EngineFactory.Create(libreCfg, libreTh).Translate(new[] { "Hello", "Hi" }, "English", "French", NoGlossary);
+        Check(libreTh.LastTimeoutMs == 90000, "libretranslate: the factory passes the configured timeout (" + libreTh.LastTimeoutMs + " ms)");
+
         // ---- MyMemory
         var seen = new List<string>();
         var memory = new FakeHttp { Respond = u => { seen.Add(u); return Ok("{\"responseData\":{\"translatedText\":\"Bonjour\"},\"responseStatus\":200}"); } };

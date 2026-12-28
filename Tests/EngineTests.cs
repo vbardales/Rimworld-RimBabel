@@ -10,16 +10,17 @@ internal static partial class Program
     {
         public string Url, Body;
         public IDictionary<string, string> Headers;
+        public int LastTimeoutMs;
         public HttpReply Get(string url, IDictionary<string, string> headers, int timeoutMs)
         {
-            Calls++; Url = url; Headers = headers; Body = null;
+            Calls++; Url = url; Headers = headers; Body = null; LastTimeoutMs = timeoutMs;
             return Respond(url);
         }
         public int Calls;
         public Func<string, HttpReply> Respond;
         public HttpReply PostJson(string url, IDictionary<string, string> headers, string body, int timeoutMs)
         {
-            Calls++; Url = url; Headers = headers; Body = body;
+            Calls++; Url = url; Headers = headers; Body = body; LastTimeoutMs = timeoutMs;
             return Respond(body);
         }
     }
@@ -88,6 +89,16 @@ internal static partial class Program
         bool noModel = false;
         try { new LlmEngine(http, LlmEngine.Kind.Anthropic, "k", " ", null); } catch (ArgumentException) { noModel = true; }
         Check(noModel, "engine: a model name is required");
+
+        // The request timeout: the default 300 s, and a configured value reaching the request.
+        var th = new FakeHttp { Respond = b => Ok("{\"choices\":[{\"message\":{\"content\":\"[\\\"a\\\",\\\"b\\\"]\"}}]}") };
+        new LlmEngine(th, LlmEngine.Kind.OpenAiCompatible, "", "m", null).Translate(texts, "English", "French", NoGlossary);
+        Check(th.LastTimeoutMs == EngineConfig.DefaultTimeoutSeconds * 1000, "engine: the LLM gets the default 300 s timeout (" + th.LastTimeoutMs + " ms)");
+        new LlmEngine(th, LlmEngine.Kind.OpenAiCompatible, "", "m", null, 45000).Translate(texts, "English", "French", NoGlossary);
+        Check(th.LastTimeoutMs == 45000, "engine: the LLM gets the configured timeout (" + th.LastTimeoutMs + " ms)");
+        var timeoutCfg = new EngineConfig { Kind = EngineKind.OpenAiCompatible, OpenAiModel = "m", TimeoutSeconds = 45 };
+        EngineFactory.Create(timeoutCfg, th).Translate(texts, "English", "French", NoGlossary);
+        Check(th.LastTimeoutMs == 45000, "engine: the factory passes the configured timeout to the LLM (" + th.LastTimeoutMs + " ms)");
 
         // DeepL
         var deepl = new FakeHttp
