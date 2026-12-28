@@ -65,6 +65,14 @@ internal static partial class Program
             && EngineConfig.ClampTimeout(3600) == 3600 && EngineConfig.ClampTimeout(99999) == 3600,
             "config: the timeout is clamped to 30-3600 s (5 -> 30, 99999 -> 3600)");
 
+        // The verdict on a finished run, decided without any game type: an aborted run (a timeout among them) is Stopped, not Done.
+        var aborted = new PipelineReport { Translated = 5, Failed = 2, Aborted = true };
+        aborted.Failures.Add("openai-compatible:qwen2.5 failed and the run stopped: no answer within 300 s (the request timeout, Mod options > RimBabel)");
+        Check(TranslationVerdicts.Of(aborted, null) == TranslationVerdict.Stopped, "verdict: an aborted run (a timeout) is Stopped, with its cause");
+        Check(TranslationVerdicts.Of(new PipelineReport { Translated = 5 }, null) == TranslationVerdict.Done, "verdict: a finished run is Done");
+        Check(TranslationVerdicts.Of(null, new EngineException("boom")) == TranslationVerdict.Failed, "verdict: an exception is Failed");
+        Check(TranslationVerdicts.Of(aborted, new EngineException("boom")) == TranslationVerdict.Failed, "verdict: an exception wins over an aborted report");
+
         int ignored;
         var d = LineLists.ParseDictionary("# comment\ncolonist = colon\n\n  home  =  maison \nbroken\n= nothing\nnothing =\nsum = a = b\r\nlast = fin", out ignored);
         Check(d.Count == 4 && ignored == 3, "lists: dictionary lines are read, comments skipped, three bad lines counted (" + d.Count + "/" + ignored + ")");

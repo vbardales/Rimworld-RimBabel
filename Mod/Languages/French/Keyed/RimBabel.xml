@@ -78,13 +78,16 @@
   <RimBabel.Settings.BlacklistBad.One>1 règle n’est pas une expression régulière valide et ne correspond à rien.</RimBabel.Settings.BlacklistBad.One>
   <RimBabel.Settings.BlacklistBad.Many>{0} règles ne sont pas des expressions régulières valides et ne correspondent à rien.</RimBabel.Settings.BlacklistBad.Many>
 
-  <!-- Résultat de traduction, affiché à l’écran en plus du journal -->
+  <!-- Résultat de traduction, affiché dans une petite fenêtre en plus du journal -->
 
+  <RimBabel.Translate.WindowTitle>Traduction RimBabel</RimBabel.Translate.WindowTitle>
+  <RimBabel.Translate.WindowRunning>En cours... fermez cette fenêtre quand vous voulez ; le journal garde le résultat.</RimBabel.Translate.WindowRunning>
   <RimBabel.Translate.Busy>Une traduction est déjà en cours.</RimBabel.Translate.Busy>
   <RimBabel.Translate.NoEngine>Le moteur de traduction n’est pas réglé ({0}) : voir Options des mods, RimBabel.</RimBabel.Translate.NoEngine>
   <RimBabel.Translate.Start>Traduction de {0} vers {1}... cela peut prendre plusieurs minutes.</RimBabel.Translate.Start>
   <RimBabel.Translate.CannotStart>La traduction de {0} n’a pas pu démarrer : {1}</RimBabel.Translate.CannotStart>
   <RimBabel.Translate.Done>{0} traduit en {1} : {2} textes écrits dans {3} ; {4} refusés ou en échec, {5} en liste noire.</RimBabel.Translate.Done>
+  <RimBabel.Translate.Stopped>{0} vers {1} : arrêté après {2} textes écrits dans {3}. Cause : {4}</RimBabel.Translate.Stopped>
   <RimBabel.Translate.Failed>La traduction de {0} a échoué : {1}</RimBabel.Translate.Failed>
 
 </LanguageData>

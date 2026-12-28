@@ -21,6 +21,20 @@ namespace RimBabel.Core
         public List<string> Failures = new List<string>();
     }
 
+    /// <summary>What a finished run means for the player: Done, Stopped (the run aborted, with a cause), Failed (an exception).</summary>
+    public enum TranslationVerdict { Done, Stopped, Failed }
+
+    /// <summary>The verdict on a run, decided from the report and the exception only: no game type, so it is tested without the game.</summary>
+    public static class TranslationVerdicts
+    {
+        public static TranslationVerdict Of(PipelineReport report, Exception error)
+        {
+            if (error != null) return TranslationVerdict.Failed;
+            if (report != null && report.Aborted) return TranslationVerdict.Stopped;
+            return TranslationVerdict.Done;
+        }
+    }
+
     /// <summary>
     /// Brings a manifest's untranslated texts to a translation: Pending and Stale ones, minus the
     /// blacklisted. A text goes through the protector, the engine, the protector's check and, when

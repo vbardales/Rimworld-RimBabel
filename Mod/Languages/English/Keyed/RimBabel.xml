@@ -78,13 +78,16 @@
   <RimBabel.Settings.BlacklistBad.One>1 rule is not a valid regular expression and matches nothing.</RimBabel.Settings.BlacklistBad.One>
   <RimBabel.Settings.BlacklistBad.Many>{0} rules are not valid regular expressions and match nothing.</RimBabel.Settings.BlacklistBad.Many>
 
-  <!-- Translation result, shown on screen as well as in the log -->
+  <!-- Translation result, shown in a small window as well as in the log -->
 
+  <RimBabel.Translate.WindowTitle>RimBabel translation</RimBabel.Translate.WindowTitle>
+  <RimBabel.Translate.WindowRunning>Running... close this window any time; the log keeps the result.</RimBabel.Translate.WindowRunning>
   <RimBabel.Translate.Busy>A translation is already running.</RimBabel.Translate.Busy>
   <RimBabel.Translate.NoEngine>The translation engine is not set up ({0}): see Mod options, RimBabel.</RimBabel.Translate.NoEngine>
   <RimBabel.Translate.Start>Translating {0} into {1}... this can take minutes.</RimBabel.Translate.Start>
   <RimBabel.Translate.CannotStart>The translation of {0} could not start: {1}</RimBabel.Translate.CannotStart>
   <RimBabel.Translate.Done>{0} translated into {1}: {2} texts written to {3}; {4} refused or failed, {5} blacklisted.</RimBabel.Translate.Done>
+  <RimBabel.Translate.Stopped>{0} into {1}: stopped after {2} texts written to {3}. Cause: {4}</RimBabel.Translate.Stopped>
   <RimBabel.Translate.Failed>The translation of {0} failed: {1}</RimBabel.Translate.Failed>
 
 </LanguageData>
