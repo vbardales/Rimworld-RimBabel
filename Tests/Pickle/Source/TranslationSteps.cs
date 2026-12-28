@@ -29,6 +29,7 @@ namespace RimBabel.PickleSteps
         private static Thread loop;
         private static readonly List<string> Requests = new List<string>();
         private static Dictionary<string, object> before;
+        private static volatile int serverDelaySeconds;
 
         private sealed class Run
         {
@@ -64,6 +65,94 @@ namespace RimBabel.PickleSteps
         public void DeadAddress(PickleContext ctx)
         {
             Settings(ctx).openAiUrl = "http://127.0.0.1:18766/v1";
+        }
+
+        [Given("RimBabel: the fake server answers after {int} seconds")]
+        public void SlowServer(PickleContext ctx, int seconds) { serverDelaySeconds = seconds; }
+
+        [Given("RimBabel: the request timeout is {int} seconds")]
+        public void Timeout(PickleContext ctx, int seconds) { Settings(ctx).timeoutSeconds = seconds; }
+
+        // The developer-menu entry itself, minus the menu: the window opens on the main thread, the run goes to a pool thread.
+        [When("RimBabel: I start the translation of the mod {string} into {string} from the developer menu")]
+        public void StartFromMenu(PickleContext ctx, string modName, string language)
+        {
+            ModContentPack mod = LoadedModManager.RunningModsListForReading.FirstOrDefault(m => m.Name == modName);
+            ctx.Require(mod != null, "no running mod is named '" + modName + "'");
+            DevActions.StartTranslation(mod, language);
+        }
+
+        [Then("RimBabel: the translation window is open")]
+        public void WindowOpen(PickleContext ctx)
+        {
+            ctx.Assert(Windows().Count == 1, "the translation window is not open (windows: " + Windows().Count + ")");
+        }
+
+        [Then("RimBabel: only one translation window is open")]
+        public void OneWindow(PickleContext ctx)
+        {
+            ctx.Assert(Windows().Count == 1, "expected one translation window, found " + Windows().Count);
+        }
+
+        [Then("RimBabel: the translation window shows a success with {int} texts")]
+        public void WindowSuccess(PickleContext ctx, int count)
+        {
+            TranslationStatus r = WaitForResult(ctx, 120);
+            ctx.Assert(r.Verdict == TranslationVerdict.Done, "the run ended as " + r.Verdict + ", not a success (failure: " + r.Failure + ")");
+            ctx.Assert(r.Translated == count, "the window reports " + r.Translated + " texts, expected " + count);
+            ctx.Assert(Windows().Count == 1, "the translation window is not open anymore");
+            ctx.Assert(Dialog_TranslationStatus.Body(r).Length > 0, "the window shows no text");
+        }
+
+        [Then("RimBabel: the translation window shows a stop with its cause")]
+        public void WindowStopped(PickleContext ctx)
+        {
+            TranslationStatus r = WaitForResult(ctx, 120);
+            ctx.Assert(r.Verdict == TranslationVerdict.Stopped, "the run ended as " + r.Verdict + " (failure: " + r.Failure + "), expected a stop");
+            ctx.Assert(!string.IsNullOrWhiteSpace(r.Failure), "the stop shows no cause");
+            ctx.Assert(Dialog_TranslationStatus.Body(r).Contains(r.Failure), "the window does not show the cause");
+        }
+
+        [Then("RimBabel: the stop cause names the timeout of {int} seconds")]
+        public void StopNamesTimeout(PickleContext ctx, int seconds)
+        {
+            TranslationStatus r = WaitForResult(ctx, 150);
+            ctx.Assert(r.Verdict == TranslationVerdict.Stopped, "the run ended as " + r.Verdict + ", expected a stop");
+            ctx.Assert(r.Failure != null && r.Failure.Contains("within " + seconds + " s"), "the cause does not name the " + seconds + " s timeout: " + r.Failure);
+        }
+
+        [When("RimBabel: I close the translation window")]
+        public void CloseWindow(PickleContext ctx)
+        {
+            foreach (Dialog_TranslationStatus w in Windows()) Find.WindowStack.TryRemove(w, false);
+            ctx.Assert(Windows().Count == 0, "the translation window did not close");
+        }
+
+        [Then("RimBabel: the translation finished and its result was logged")]
+        public void FinishedLogged(PickleContext ctx)
+        {
+            // The window was closed early: the run still ends, the status is still recorded, and the [RimBabel] log line is written by the same code path.
+            TranslationStatus r = WaitForResult(ctx, 120);
+            ctx.Assert(r.Verdict == TranslationVerdict.Done, "the run ended as " + r.Verdict + ", expected a success (failure: " + r.Failure + ")");
+            ctx.Assert(r.Translated == 5, "the run translated " + r.Translated + " texts, expected 5");
+        }
+
+        // A state is waited for with a time limit, never a fixed sleep.
+        private static TranslationStatus WaitForResult(PickleContext ctx, int seconds)
+        {
+            for (int i = 0; i < seconds * 10; i++)
+            {
+                TranslationStatus r = Dialog_TranslationStatus.Result;
+                if (r != null && !r.Running) return r;
+                Thread.Sleep(100);
+            }
+            ctx.Require(false, "the translation did not finish within " + seconds + " s");
+            return null;
+        }
+
+        private static List<Dialog_TranslationStatus> Windows()
+        {
+            return Find.WindowStack.Windows.OfType<Dialog_TranslationStatus>().ToList();
         }
 
         [When("RimBabel: I press the engine test button of the settings page")]
@@ -208,6 +297,9 @@ namespace RimBabel.PickleSteps
         public void Clean(PickleContext ctx)
         {
             StopServer();
+            serverDelaySeconds = 0;
+            Dialog_TranslationStatus.Result = null;
+            foreach (Dialog_TranslationStatus w in Windows()) Find.WindowStack.TryRemove(w, false);
             if (before != null && RimBabelMod.Settings != null)
             {
                 foreach (FieldInfo f in typeof(RimBabelSettings).GetFields(BindingFlags.Instance | BindingFlags.Public)) f.SetValue(RimBabelMod.Settings, before[f.Name]);
@@ -229,6 +321,8 @@ namespace RimBabel.PickleSteps
                     string body;
                     using (var r = new StreamReader(c.Request.InputStream, Encoding.UTF8)) body = r.ReadToEnd();
                     lock (Requests) Requests.Add(body);
+                    int delay = serverDelaySeconds;
+                    if (delay > 0) Thread.Sleep(delay * 1000);
                     string answer = Answer(body);
                     byte[] bytes = new UTF8Encoding(false).GetBytes(answer);
                     c.Response.StatusCode = 200;

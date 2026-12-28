@@ -22,6 +22,7 @@ namespace RimBabel.PickleSteps
     {
         private const string Author = "Pickle Restart";
         private const int Batch = 37;
+        private const int Timeout = 90;
         private const string Dictionary = "colonist = colon\nraider = pillard";
         private const string Blacklist = "K:Restart_*";
 
@@ -34,6 +35,7 @@ namespace RimBabel.PickleSteps
             written = true;
             s.author = Author;
             s.batchSize = Batch;
+            s.timeoutSeconds = Timeout;
             s.engine = EngineKind.OpenAiCompatible;
             s.openAiModel = "restart-model";
             s.dictionaryText = Dictionary;
@@ -47,7 +49,7 @@ namespace RimBabel.PickleSteps
             string path = SettingsFile();
             ctx.Assert(File.Exists(path), "the game wrote no settings file at " + path);
             string content = File.ReadAllText(path);
-            ctx.Assert(content.Contains(Author) && content.Contains("restart-model") && content.Contains("K:Restart_*"),
+            ctx.Assert(content.Contains(Author) && content.Contains("restart-model") && content.Contains("K:Restart_*") && content.Contains("<timeoutSeconds>" + Timeout + "</timeoutSeconds>"),
                 "the settings file " + path + " does not hold the values of the restart test");
         }
 
@@ -61,6 +63,7 @@ namespace RimBabel.PickleSteps
             RimBabelSettings s = Settings(ctx);
             ctx.Assert(s.author == Author, "the author loaded at startup is '" + s.author + "', not '" + Author + "'");
             ctx.Assert(s.batchSize == Batch, "the batch size loaded at startup is " + s.batchSize + ", not " + Batch);
+            ctx.Assert(s.timeoutSeconds == Timeout, "the request timeout loaded at startup is " + s.timeoutSeconds + ", not " + Timeout);
             ctx.Assert(s.engine == EngineKind.OpenAiCompatible && s.openAiModel == "restart-model", "the engine loaded at startup is " + s.engine + " / '" + s.openAiModel + "'");
             ctx.Assert(Normal(s.dictionaryText) == Dictionary, "the dictionary loaded at startup is '" + s.dictionaryText + "', not the two lines written; a line break may have changed");
             ctx.Assert(Normal(s.blacklistText) == Blacklist, "the blacklist loaded at startup is '" + s.blacklistText + "'");
@@ -81,7 +84,7 @@ namespace RimBabel.PickleSteps
         {
             string path = SettingsFile();
             string content = File.Exists(path) ? File.ReadAllText(path) : "";
-            ctx.Assert(!content.Contains(Author) && !content.Contains("restart-model") && !content.Contains("K:Restart_*"),
+            ctx.Assert(!content.Contains(Author) && !content.Contains("restart-model") && !content.Contains("K:Restart_*") && !content.Contains("<timeoutSeconds>" + Timeout + "</timeoutSeconds>"),
                 "a value of the restart test is still in " + path);
         }
 

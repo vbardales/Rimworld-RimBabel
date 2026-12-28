@@ -131,8 +131,8 @@ namespace RimBabel.Game
 
         private static volatile bool translating;
 
-        /// <summary>The engine can take minutes: it runs off the main thread, one run at a time. The result reaches the screen through a small window opened here, on the main thread, which reads what the worker leaves; the log says the same.</summary>
-        private static void StartTranslation(ModContentPack mod, string language)
+        /// <summary>The engine can take minutes: it runs off the main thread, one run at a time. The result reaches the screen through a small window opened here, on the main thread, which reads what the worker leaves; the log says the same. Public so a test can run it without the menu, like <see cref="WriteFor"/>.</summary>
+        public static void StartTranslation(ModContentPack mod, string language)
         {
             if (translating)
             {

@@ -52,6 +52,8 @@ namespace RimBabel.Game
         /// <summary>Written once by the worker thread, read by the window on the main thread.</summary>
         public static volatile TranslationStatus Result;
 
+        private Vector2 scroll;
+
         public Dialog_TranslationStatus()
         {
             doCloseX = true;
@@ -60,9 +62,11 @@ namespace RimBabel.Game
             preventCameraMotion = false;
             forcePause = false;
             draggable = true;
+            resizeable = true;
         }
 
-        public override Vector2 InitialSize { get { return new Vector2(480f, 170f); } }
+        // Sized for the French texts, which run longer than the English ones; the stop cause, at the end of the text, must not be cut.
+        public override Vector2 InitialSize { get { return new Vector2(600f, 280f); } }
 
         public override void DoWindowContents(Rect inRect)
         {
@@ -73,26 +77,30 @@ namespace RimBabel.Game
             l.Label("RimBabel.Translate.WindowTitle".Translate());
             Text.Font = GameFont.Small;
             l.Gap(4f);
+            float width = inRect.width - 16f;
+            string body = Body(r);
+            float bodyHeight = Mathf.Max(Text.CalcHeight(body, width), 60f);
+            Rect outRect = new Rect(0f, l.CurHeight, inRect.width, inRect.height - l.CurHeight);
+            Widgets.BeginScrollView(outRect, ref scroll, new Rect(0f, 0f, width, bodyHeight));
+            Widgets.Label(new Rect(0f, 0f, width, bodyHeight), body);
+            Widgets.EndScrollView();
+            l.End();
+        }
+
+        /// <summary>The text the window shows, chosen from the status; public so a test can ask for the same words.</summary>
+        public static string Body(TranslationStatus r)
+        {
             if (r == null || r.Running)
             {
                 string mod = r != null ? r.Mod : "";
                 string language = r != null ? r.Language : "";
-                l.Label("RimBabel.Translate.Start".Translate(mod, language));
-                l.Label("RimBabel.Translate.WindowRunning".Translate());
+                return "RimBabel.Translate.Start".Translate(mod, language) + "\n" + "RimBabel.Translate.WindowRunning".Translate();
             }
-            else if (r.Verdict == TranslationVerdict.Stopped)
-            {
-                l.Label("RimBabel.Translate.Stopped".Translate(r.Mod, r.Language, r.Translated, r.Root, r.Failure ?? ""));
-            }
-            else if (r.Verdict == TranslationVerdict.Failed)
-            {
-                l.Label("RimBabel.Translate.Failed".Translate(r.Mod, r.Failure ?? ""));
-            }
-            else
-            {
-                l.Label("RimBabel.Translate.Done".Translate(r.Mod, r.Language, r.Translated, r.Root, r.Failed, r.Blacklisted));
-            }
-            l.End();
+            if (r.Verdict == TranslationVerdict.Stopped)
+                return "RimBabel.Translate.Stopped".Translate(r.Mod, r.Language, r.Translated, r.Root, r.Failure ?? "");
+            if (r.Verdict == TranslationVerdict.Failed)
+                return "RimBabel.Translate.Failed".Translate(r.Mod, r.Failure ?? "");
+            return "RimBabel.Translate.Done".Translate(r.Mod, r.Language, r.Translated, r.Root, r.Failed, r.Blacklisted);
         }
     }
 }
