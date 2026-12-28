@@ -131,19 +131,43 @@ namespace RimBabel.Game
 
         private static volatile bool translating;
 
-        /// <summary>The engine can take minutes: it runs off the main thread, one run at a time, and says so in the log.</summary>
+        /// <summary>The translation runs off the main thread; every message to the player is queued onto it, never drawn from the worker.</summary>
+        private static void Show(string text, MessageTypeDef type)
+        {
+            LongEventHandler.ExecuteWhenFinished(() => Messages.Message(text, type, false));
+        }
+
+        /// <summary>The engine can take minutes: it runs off the main thread, one run at a time, and says so in the log and on screen.</summary>
         private static void StartTranslation(ModContentPack mod, string language)
         {
-            if (translating) { Log.Warning("[RimBabel] a translation is already running."); return; }
+            if (translating)
+            {
+                Log.Warning("[RimBabel] a translation is already running.");
+                Show("RimBabel.Translate.Busy".Translate(), MessageTypeDefOf.NeutralEvent);
+                return;
+            }
             RimBabelSettings settings = RimBabelMod.Settings;
             var problems = EngineFactory.Problems(settings.ToConfig());
-            if (problems.Count > 0) { Log.Error("[RimBabel] the engine is not set up (" + string.Join(", ", problems.ConvertAll(p => p.ToString()).ToArray()) + "): see Mod options, RimBabel."); return; }
+            if (problems.Count > 0)
+            {
+                string joined = string.Join(", ", problems.ConvertAll(p => p.ToString()).ToArray());
+                Log.Error("[RimBabel] the engine is not set up (" + joined + "): see Mod options, RimBabel.");
+                Show("RimBabel.Translate.NoEngine".Translate(joined), MessageTypeDefOf.NegativeEvent);
+                return;
+            }
             translating = true;
             string author = AuthorName();
             Log.Message("[RimBabel] translating " + mod.Name + " into " + language + "...");
+            Show("RimBabel.Translate.Start".Translate(mod.Name, language), MessageTypeDefOf.NeutralEvent);
             PackageBuilder.TranslationJob job;
             try { job = PackageBuilder.Prepare(mod, language, author, settings, new WebHttp()); }
-            catch (System.Exception ex) { translating = false; Log.Error("[RimBabel] the translation of " + mod.Name + " could not start: " + ex.Message); return; }
+            catch (System.Exception ex)
+            {
+                translating = false;
+                Log.Error("[RimBabel] the translation of " + mod.Name + " could not start: " + ex.Message);
+                Show("RimBabel.Translate.CannotStart".Translate(mod.Name, ex.Message), MessageTypeDefOf.NegativeEvent);
+                return;
+            }
             System.Threading.ThreadPool.QueueUserWorkItem(_ =>
             {
                 try
@@ -152,8 +176,13 @@ namespace RimBabel.Game
                     Log.Message("[RimBabel] " + mod.Name + " -> " + o.Package.Root + ": " + o.Report.Translated + " translated by " + o.EngineName + ", "
                         + o.Report.Failed + " refused or failed, " + o.Report.Blacklisted + " blacklisted" + (o.Report.Aborted ? ", STOPPED: " + string.Join(" ", o.Report.Failures.ToArray()) : ".")
                         + (o.Package.PublishBlockers.Count == 0 ? " Nothing in the way of publication." : " Not publishable yet: " + string.Join(" ", o.Package.PublishBlockers.ToArray())));
+                    Show("RimBabel.Translate.Done".Translate(mod.Name, language, o.Report.Translated, o.Package.Root, o.Report.Failed, o.Report.Blacklisted), MessageTypeDefOf.TaskCompletion);
                 }
-                catch (System.Exception ex) { Log.Error("[RimBabel] the translation of " + mod.Name + " failed: " + ex.Message); }
+                catch (System.Exception ex)
+                {
+                    Log.Error("[RimBabel] the translation of " + mod.Name + " failed: " + ex.Message);
+                    Show("RimBabel.Translate.Failed".Translate(mod.Name, ex.Message), MessageTypeDefOf.NegativeEvent);
+                }
                 finally { translating = false; }
             });
         }
