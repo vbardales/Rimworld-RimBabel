@@ -6,6 +6,7 @@ using System.Net;
 using System.Reflection;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using RimBabel.Core;
 using RimBabel.Game;
 using RimWorks.Pickle;
@@ -88,6 +89,9 @@ namespace RimBabel.PickleSteps
             ctx.Assert(Windows().Count == 1, "the translation window is not open (windows: " + Windows().Count + ")");
         }
 
+        [When("RimBabel: the translation window draws for {int} frames")]
+        public async Task WindowDraws(PickleContext ctx, int frames) { await ctx.WaitFrames(frames); }
+
         [Then("RimBabel: only one translation window is open")]
         public void OneWindow(PickleContext ctx)
         {
@@ -95,9 +99,9 @@ namespace RimBabel.PickleSteps
         }
 
         [Then("RimBabel: the translation window shows a success with {int} texts")]
-        public void WindowSuccess(PickleContext ctx, int count)
+        public async Task WindowSuccess(PickleContext ctx, int count)
         {
-            TranslationStatus r = WaitForResult(ctx, 120);
+            TranslationStatus r = await WaitForResult(ctx, 120);
             ctx.Assert(r.Verdict == TranslationVerdict.Done, "the run ended as " + r.Verdict + ", not a success (failure: " + r.Failure + ")");
             ctx.Assert(r.Translated == count, "the window reports " + r.Translated + " texts, expected " + count);
             ctx.Assert(Windows().Count == 1, "the translation window is not open anymore");
@@ -105,18 +109,18 @@ namespace RimBabel.PickleSteps
         }
 
         [Then("RimBabel: the translation window shows a stop with its cause")]
-        public void WindowStopped(PickleContext ctx)
+        public async Task WindowStopped(PickleContext ctx)
         {
-            TranslationStatus r = WaitForResult(ctx, 120);
+            TranslationStatus r = await WaitForResult(ctx, 120);
             ctx.Assert(r.Verdict == TranslationVerdict.Stopped, "the run ended as " + r.Verdict + " (failure: " + r.Failure + "), expected a stop");
             ctx.Assert(!string.IsNullOrWhiteSpace(r.Failure), "the stop shows no cause");
             ctx.Assert(Dialog_TranslationStatus.Body(r).Contains(r.Failure), "the window does not show the cause");
         }
 
         [Then("RimBabel: the stop cause names the timeout of {int} seconds")]
-        public void StopNamesTimeout(PickleContext ctx, int seconds)
+        public async Task StopNamesTimeout(PickleContext ctx, int seconds)
         {
-            TranslationStatus r = WaitForResult(ctx, 150);
+            TranslationStatus r = await WaitForResult(ctx, 150);
             ctx.Assert(r.Verdict == TranslationVerdict.Stopped, "the run ended as " + r.Verdict + ", expected a stop");
             ctx.Assert(r.Failure != null && r.Failure.Contains("within " + seconds + " s"), "the cause does not name the " + seconds + " s timeout: " + r.Failure);
         }
@@ -129,25 +133,21 @@ namespace RimBabel.PickleSteps
         }
 
         [Then("RimBabel: the translation finished and its result was logged")]
-        public void FinishedLogged(PickleContext ctx)
+        public async Task FinishedLogged(PickleContext ctx)
         {
             // The window was closed early: the run still ends, the status is still recorded, and the [RimBabel] log line is written by the same code path.
-            TranslationStatus r = WaitForResult(ctx, 120);
+            TranslationStatus r = await WaitForResult(ctx, 120);
             ctx.Assert(r.Verdict == TranslationVerdict.Done, "the run ended as " + r.Verdict + ", expected a success (failure: " + r.Failure + ")");
             ctx.Assert(r.Translated == 5, "the run translated " + r.Translated + " texts, expected 5");
         }
 
-        // A state is waited for with a time limit, never a fixed sleep.
-        private static TranslationStatus WaitForResult(PickleContext ctx, int seconds)
+        // A state is waited for with a time limit, never a fixed sleep, and frame by frame: a sleep here would stop the main thread,
+        // so the window would never draw while the translation runs.
+        private static async Task<TranslationStatus> WaitForResult(PickleContext ctx, int seconds)
         {
-            for (int i = 0; i < seconds * 10; i++)
-            {
-                TranslationStatus r = Dialog_TranslationStatus.Result;
-                if (r != null && !r.Running) return r;
-                Thread.Sleep(100);
-            }
-            ctx.Require(false, "the translation did not finish within " + seconds + " s");
-            return null;
+            await ctx.WaitUntil(() => { TranslationStatus r = Dialog_TranslationStatus.Result; return r != null && !r.Running; }, seconds);
+            await ctx.WaitFrames(2); // the window draws the result
+            return Dialog_TranslationStatus.Result;
         }
 
         private static List<Dialog_TranslationStatus> Windows()
