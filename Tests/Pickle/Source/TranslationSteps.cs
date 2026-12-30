@@ -108,6 +108,18 @@ namespace RimBabel.PickleSteps
             ctx.Assert(Dialog_TranslationStatus.Body(r).Length > 0, "the window shows no text");
         }
 
+        [Then("RimBabel: the translation window shows a success with at least {int} texts")]
+        public async Task WindowLargeSuccess(PickleContext ctx, int least)
+        {
+            TranslationStatus r = await WaitForResult(ctx, 240);
+            ctx.Assert(r.Verdict == TranslationVerdict.Done, "the run ended as " + r.Verdict + ", not a success (failure: " + r.Failure + ")");
+            ctx.Assert(r.Translated >= least, "the window reports " + r.Translated + " texts, expected at least " + least);
+            ctx.Assert(r.Failed == 0, r.Failed + " texts were refused or failed");
+        }
+
+        [Given("RimBabel: installed translations are not reused")]
+        public void NoReuse(PickleContext ctx) { Settings(ctx).reuseInstalledPacks = false; }
+
         [Then("RimBabel: the translation window shows a stop with its cause")]
         public async Task WindowStopped(PickleContext ctx)
         {
