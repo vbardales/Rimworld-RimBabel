@@ -87,7 +87,7 @@
   <RimBabel.Translate.Start>Translating {0} into {1}... this can take minutes.</RimBabel.Translate.Start>
   <RimBabel.Translate.CannotStart>The translation of {0} could not start: {1}</RimBabel.Translate.CannotStart>
   <RimBabel.Translate.Done>{0} translated into {1}: {2} texts written to {3}; {4} refused or failed, {5} blacklisted.</RimBabel.Translate.Done>
-  <RimBabel.Translate.Stopped>{0} into {1}: stopped after {2} texts written to {3}. Cause: {4}</RimBabel.Translate.Stopped>
-  <RimBabel.Translate.Failed>The translation of {0} failed: {1}</RimBabel.Translate.Failed>
+  <RimBabel.Translate.Stopped>{0} into {1}: stopped after {2} texts written to {3}. Cause:</RimBabel.Translate.Stopped>
+  <RimBabel.Translate.Failed>The translation of {0} failed:</RimBabel.Translate.Failed>
 
 </LanguageData>

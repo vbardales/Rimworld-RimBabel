@@ -87,7 +87,7 @@ namespace RimBabel.Game
             l.End();
         }
 
-        /// <summary>The text the window shows, chosen from the status; public so a test can ask for the same words.</summary>
+        /// <summary>The text the window shows, chosen from the status; public so a test can ask for the same words. The cause is added after Translate, which would put capitals inside it.</summary>
         public static string Body(TranslationStatus r)
         {
             if (r == null || r.Running)
@@ -97,9 +97,9 @@ namespace RimBabel.Game
                 return "RimBabel.Translate.Start".Translate(mod, language) + "\n" + "RimBabel.Translate.WindowRunning".Translate();
             }
             if (r.Verdict == TranslationVerdict.Stopped)
-                return "RimBabel.Translate.Stopped".Translate(r.Mod, r.Language, r.Translated, r.Root, r.Failure ?? "");
+                return "RimBabel.Translate.Stopped".Translate(r.Mod, r.Language, r.Translated, r.Root) + "\n" + (r.Failure ?? "");
             if (r.Verdict == TranslationVerdict.Failed)
-                return "RimBabel.Translate.Failed".Translate(r.Mod, r.Failure ?? "");
+                return "RimBabel.Translate.Failed".Translate(r.Mod) + "\n" + (r.Failure ?? "");
             return "RimBabel.Translate.Done".Translate(r.Mod, r.Language, r.Translated, r.Root, r.Failed, r.Blacklisted);
         }
     }
