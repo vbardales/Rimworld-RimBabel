@@ -11,6 +11,8 @@
 #
 # The save is needed because the main bar's worker answers differently without a map. Each scenario starts from default settings
 # and puts the player's own back afterwards.
+# On 1.7 the test machine draws a loaded colony at less than two frames a second (lot of 2026-12-30): ten frames need more than the 5 s default.
+@timeout:60
 Feature: RimBabel's settings page and its hidden shortcut
 
   Background:

@@ -92,6 +92,12 @@ namespace RimBabel.PickleSteps
         [When("RimBabel: the translation window draws for {int} frames")]
         public async Task WindowDraws(PickleContext ctx, int frames) { await ctx.WaitFrames(frames); }
 
+        [Then("RimBabel: the first translation is still running")]
+        public void StillRunning(PickleContext ctx)
+        {
+            ctx.Assert(Dialog_TranslationStatus.Result != null && Dialog_TranslationStatus.Result.Running, "the first run is over: the second launch was not refused, it started again");
+        }
+
         [Then("RimBabel: only one translation window is open")]
         public void OneWindow(PickleContext ctx)
         {
@@ -171,7 +177,8 @@ namespace RimBabel.PickleSteps
         public void PressTest(PickleContext ctx)
         {
             SettingsPage.StartTest(Settings(ctx));
-            ctx.Assert(SettingsPage.TestState == 1, "the test did not start: state " + SettingsPage.TestState);
+            // A fast answer may already be there: only "none" means that nothing started.
+            ctx.Assert(SettingsPage.TestState != 0, "the test did not start");
         }
 
         [Then("RimBabel: the engine test says it worked with {string}")]

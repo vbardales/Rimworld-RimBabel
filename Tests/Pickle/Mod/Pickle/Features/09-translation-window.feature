@@ -35,10 +35,11 @@ Feature: the translation window shows the run and its result
     And no errors were logged
 
   Scenario: a second launch while the first runs is refused and opens no second window
-    Given RimBabel: the fake server answers after 3 seconds
+    Given RimBabel: the fake server answers after 20 seconds
     When RimBabel: I start the translation of the mod "RimBabel - Pickle tests" into "French" from the developer menu
     And RimBabel: I start the translation of the mod "RimBabel - Pickle tests" into "French" from the developer menu
-    Then RimBabel: only one translation window is open
+    Then RimBabel: the first translation is still running
+    And RimBabel: only one translation window is open
     And RimBabel: the translation window shows a success with 5 texts
     And no errors were logged
 
