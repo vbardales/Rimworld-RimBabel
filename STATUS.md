@@ -22,6 +22,7 @@ echo_review_sha: 161e5fb24cd2d72e40d1517acb7b260c25f8735d
 social_preview_sha256: 7c28a6e4c1bbd0f8585f47866ac60b98043a649e958a5b11773d938b0e1c823b
 # echo decision, 2026-10-10: keep (redone 2026-10-09) - the echo was drawn at 16 % in the gold ink (near invisible); now the accent colour at full opacity, owner validated the render. Final render after the shared renderer fixes (icon flush with the corner, panel echo at z-index 1): observed, the echo is invisible at z-index -1 and visible at 1 with the text above it (mechanism not established)
 remaining:
+  - open (branch feat/timeout-and-visible-result, 2026-12-30, not merged): adjustable request timeout (30-3600 s, 300 s by default) and a window with the result of a translation, after the report of Drizzt; written by Mousse, reviewed by Sylve. Offline 480 checks and 54 game-assembly checks, 0 failed (2026-12-28). NOT played in a game: features 04 and 09 (EN, FR), then 06, 07, 08 as a restart sequence. `code_review_sha` stays on 270c20c until the merge
   - unverified: settings_audit 1.1.0 in a game, and: the scan of installed translation packs (`PackageBuilder.InstalledPacks`) against real mods, the source-language picker and the buttons of the new settings; only the shared dictionary and the one-mod option have Pickle scenarios
   - unverified: a large real mod (many defs, patches, inheritance) and the narrowed walk with many mods loaded; the suite loads Core and the DLC only
   - unverified: Mistral only with two sentences, no whole mod; DeepL, Anthropic, OpenAI-compatible, Google Cloud, LibreTranslate, Yandex and Mistral answered a real service once each (docs/runs/history.md); the page's test button is covered by two Pickle scenarios (fake server)
@@ -29,8 +30,8 @@ remaining:
   - open: the four thanks comments were posted without a session having read the comment threads
   - done (8.m, 8.c): settings page fix 270c20c, diff read, no finding; ticket d5fe green 11 of 11; Inbox run settings-270c20c still to minify into Evidence (`Prune-Evidence.ps1 -Mod RimBabel -Apply` would also delete final2-rimmsqol-en: judge first)
   - done 2026-11-10: Preview rendered again with the new config schema, committed 31d229d
-  - open (8.f, 8.i, tickets queued 2026-11-10 on cc1f5e5: 20261110-175115-145-5973 filter @rimmsqol map wsl-deps.avec-rimmsqol.map; 20261110-175047-741-dbad filter 02-settings French; evidence Tests/Pickle/Inbox/rimmsqol-cc1f5e5 and settings-fr-cc1f5e5): avec-rimmsqol pass (03-rimmsqol-shortcut) not replayed since code commit 270c20c; 8.g other scenarios (01, 04 to 08) last run on f3043d0
-  - open (8.h, 8.i): settings in game in French after 270c20c, source-language picker, installed-pack scan, Mistral button; d5fe played in English only
+  - done 2026-11-10 (8.f, on cc1f5e5): ticket 20261110-175115-145-5973 (@rimmsqol, map wsl-deps.avec-rimmsqol.map) green 3 of 3; ticket 20261110-175047-741-dbad (02-settings, French) green 11 of 11. Reports read by the TM (Tests/Pickle/Inbox/RELAY-dbad.md); the two Inbox run folders are no longer on ZenZen. Open (8.g): scenarios 01 and 04 to 08 last run on f3043d0
+  - open (8.h, 8.i): source-language picker, installed-pack scan, Mistral button in a game (settings in French done by dbad)
   - open (8.l): Inbox run settings-270c20c read, to minify into Evidence; no docs/runs/history.md row for d5fe; Evidence 66.6 MB over the 2 MB target (Prune-Evidence.ps1)
   - open (owner): Mod/About/Preview.png changed 2026-11-10: upload the social preview again and record social_preview_sha256; TRANSLATION_REVIEW.md Review line (Virginie) is empty
   - open (NPT): Tests/Pickle/Source/RadioSteps.cs is a local Harmony step (real radio click); AGENTS.md wants NPT to own such a step: ask NPT, TM messages were held 2026-11-02
@@ -40,7 +41,7 @@ remaining:
 code_review_sha: 270c20c72fdba0ed2b74f5a529b3558d41014a28
 publication_changelog_review_sha: 5bec5c69e09b38b48829930baf0f1a817dad921f
 session:      local_9e2c4b7c-b3a8-410e-8935-ab26891a29ac
-updated:      2026-11-10, playTests[1.1.0]: replay-audit, first open 8.f, stage unchanged; TRANSLATION_REVIEW.md regenerated, 05-gallery @requires fixed
+updated:      2026-12-30, playTests[1.1.0], stage unchanged: tickets 5973 and dbad recorded, branch feat/timeout-and-visible-result described
 protocols_read_sha: adee907759387d40808fa758a3029ac1ece7bc5d
 ---
 
