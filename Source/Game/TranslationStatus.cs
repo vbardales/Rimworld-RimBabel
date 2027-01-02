@@ -33,7 +33,7 @@ namespace RimBabel.Game
         {
             return new TranslationStatus(false, TranslationVerdicts.Of(o.Report, null), mod, language, o.Package.Root,
                 o.Report.Translated, o.Report.Failed, o.Report.Blacklisted,
-                o.Report.Aborted && o.Report.Failures.Count > 0 ? string.Join(" ", o.Report.Failures.ToArray()) : null);
+                o.Report.StopCause);
         }
 
         public static TranslationStatus FromError(string mod, string language, string failure)

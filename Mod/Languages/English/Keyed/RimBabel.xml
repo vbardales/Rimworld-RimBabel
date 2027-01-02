@@ -27,7 +27,7 @@
   <RimBabel.Settings.Batch>Texts per request: {0}</RimBabel.Settings.Batch>
   <RimBabel.Settings.BatchDesc>How many texts go to the service in one request. Fewer is gentler on a small local model; more is faster and cheaper.</RimBabel.Settings.BatchDesc>
   <RimBabel.Settings.Timeout>Request timeout: {0} s</RimBabel.Settings.Timeout>
-  <RimBabel.Settings.TimeoutDesc>How long the mod waits for the translation service before giving up. Raise it for a slow local model (LM Studio, Ollama); 120 s cut off a local model on a large mod.</RimBabel.Settings.TimeoutDesc>
+  <RimBabel.Settings.TimeoutDesc>How long the mod waits for the translation service before giving up. Raise it for a slow local model (LM Studio, Ollama); 120 s cut off a local model on a large mod. A translation cannot be stopped by hand: a service that never answers holds it for this long.</RimBabel.Settings.TimeoutDesc>
   <RimBabel.Settings.Problem.NoKey>This engine needs a key.</RimBabel.Settings.Problem.NoKey>
   <RimBabel.Settings.Problem.NoModel>This engine needs a model name.</RimBabel.Settings.Problem.NoModel>
   <RimBabel.Settings.Problem.BadUrl>The server address is not a valid web address.</RimBabel.Settings.Problem.BadUrl>

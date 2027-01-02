@@ -19,6 +19,8 @@ namespace RimBabel.Core
         public int Failed;
         public bool Aborted;
         public List<string> Failures = new List<string>();
+        /// <summary>Why the run stopped, alone: <see cref="Failures"/> also holds every refused text. Null when it did not stop.</summary>
+        public string StopCause;
     }
 
     /// <summary>What a finished run means for the player: Done, Stopped (the run aborted, with a cause), Failed (an exception).</summary>
@@ -134,7 +136,8 @@ namespace RimBabel.Core
         {
             report.Aborted = true;
             report.Failed += batch.Count;
-            report.Failures.Add(engine.Name + " failed and the run stopped: " + ex.Message);
+            report.StopCause = engine.Name + " failed and the run stopped: " + ex.Message;
+            report.Failures.Add(report.StopCause);
         }
     }
 }

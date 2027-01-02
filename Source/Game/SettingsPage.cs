@@ -139,7 +139,9 @@ namespace RimBabel.Game
             s.timeoutSeconds = EngineConfig.ClampTimeout(s.timeoutSeconds);
             Rect timeoutRow = l.GetRect(28f);
             Widgets.Label(timeoutRow.LeftPart(0.5f), "RimBabel.Settings.Timeout".Translate(s.timeoutSeconds));
-            s.timeoutSeconds = Mathf.RoundToInt(Widgets.HorizontalSlider(timeoutRow.RightPart(0.5f), s.timeoutSeconds, EngineConfig.MinTimeoutSeconds, EngineConfig.MaxTimeoutSeconds, middleAlignment: true, roundTo: 30f));
+            // Rounded only when the slider moved: drawing the page must not change a value written by hand in the settings file.
+            float timeout = Widgets.HorizontalSlider(timeoutRow.RightPart(0.5f), s.timeoutSeconds, EngineConfig.MinTimeoutSeconds, EngineConfig.MaxTimeoutSeconds, middleAlignment: true);
+            if (Mathf.Abs(timeout - s.timeoutSeconds) > 0.5f) s.timeoutSeconds = EngineConfig.ClampTimeout(Mathf.RoundToInt(timeout / 30f) * 30);
             TooltipHandler.TipRegion(timeoutRow, "RimBabel.Settings.TimeoutDesc".Translate());
 
             foreach (EngineProblem p in EngineFactory.Problems(s.ToConfig()))

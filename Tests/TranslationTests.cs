@@ -190,6 +190,8 @@ internal static partial class Program
         Check(th.Aborted && th.Translated == 1 && d1.Status == EntryStatus.Machine, "pipeline: what was translated before a failure is kept");
         Check(d2.Status == EntryStatus.Pending && d3.Status == EntryStatus.Pending, "pipeline: nothing after the failure is attempted");
         Check(th.Failures.Any(f => f.Contains("quota exhausted")), "pipeline: the engine's reason is reported");
+        Check(th.StopCause != null && th.StopCause.Contains("quota exhausted") && !th.StopCause.Contains("K:"), "pipeline: the stop cause is the engine's reason alone, without the refused texts");
+        Check(bad.StopCause == null, "pipeline: a refused text is not a stop cause");
         Check(thrower.Calls == 2, "pipeline: the run stops at the first throw (" + thrower.Calls + " calls)");
 
         // Batches

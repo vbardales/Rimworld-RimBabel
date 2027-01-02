@@ -27,7 +27,7 @@
   <RimBabel.Settings.Batch>Textes par requête : {0}</RimBabel.Settings.Batch>
   <RimBabel.Settings.BatchDesc>Combien de textes partent au service en une seule requête. Réduire ce nombre sollicite moins un petit modèle local ; l’augmenter est plus rapide et moins cher.</RimBabel.Settings.BatchDesc>
   <RimBabel.Settings.Timeout>Délai d’attente de la requête : {0} s</RimBabel.Settings.Timeout>
-  <RimBabel.Settings.TimeoutDesc>Combien de temps le mod attend le service de traduction avant d’abandonner. Augmenter pour un modèle local lent (LM Studio, Ollama) ; 120 s coupaient un modèle local sur un gros mod.</RimBabel.Settings.TimeoutDesc>
+  <RimBabel.Settings.TimeoutDesc>Combien de temps le mod attend le service de traduction avant d’abandonner. Augmenter pour un modèle local lent (LM Studio, Ollama) ; 120 s coupaient un modèle local sur un gros mod. Une traduction ne peut pas être arrêtée à la main : un service qui ne répond jamais la bloque pendant toute cette durée.</RimBabel.Settings.TimeoutDesc>
   <RimBabel.Settings.Problem.NoKey>Ce moteur demande une clé.</RimBabel.Settings.Problem.NoKey>
   <RimBabel.Settings.Problem.NoModel>Ce moteur demande un nom de modèle.</RimBabel.Settings.Problem.NoModel>
   <RimBabel.Settings.Problem.BadUrl>L’adresse du serveur n’est pas une adresse web valide.</RimBabel.Settings.Problem.BadUrl>
