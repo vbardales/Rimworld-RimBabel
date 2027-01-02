@@ -99,6 +99,13 @@ internal static partial class Program
         var timeoutCfg = new EngineConfig { Kind = EngineKind.OpenAiCompatible, OpenAiModel = "m", TimeoutSeconds = 45 };
         EngineFactory.Create(timeoutCfg, th).Translate(texts, "English", "French", NoGlossary);
         Check(th.LastTimeoutMs == 45000, "engine: the factory passes the configured timeout to the LLM (" + th.LastTimeoutMs + " ms)");
+        foreach (EngineKind kind in Enum.GetValues(typeof(EngineKind)))
+        {
+            var all = new FakeHttp { Respond = b => new HttpReply { Status = 500, Body = "" } };
+            var full = new EngineConfig { Kind = kind, TimeoutSeconds = 45, DeepLKey = "k", GoogleKey = "k", LibreUrl = "http://x", MyMemoryEmail = "a@example.org", YandexKey = "k", YandexFolder = "f", AnthropicKey = "k", AnthropicModel = "m", OpenAiKey = "k", OpenAiModel = "m", OpenAiUrl = "http://x" };
+            try { EngineFactory.Create(full, all).Translate(new[] { "Hello" }, "English", "French", NoGlossary); } catch (Exception) { }
+            Check(all.Calls > 0 && all.LastTimeoutMs == 45000, "engine: " + kind + " uses the configured timeout (" + all.LastTimeoutMs + " ms)");
+        }
 
         // DeepL
         var deepl = new FakeHttp

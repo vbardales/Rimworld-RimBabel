@@ -64,8 +64,11 @@ namespace RimBabel.Core
 
         public string Name { get { return "google-cloud"; } }
 
-        public GoogleCloudEngine(IHttp http, string key)
+        private readonly int timeoutMs;
+
+        public GoogleCloudEngine(IHttp http, string key, int timeoutMs = EngineConfig.DefaultTimeoutSeconds * 1000)
         {
+            this.timeoutMs = timeoutMs;
             if (string.IsNullOrWhiteSpace(key)) throw new ArgumentException("A Google Cloud API key is required.");
             this.http = http; this.key = key.Trim();
         }
@@ -78,7 +81,7 @@ namespace RimBabel.Core
             var q = texts.Cast<object>().ToList();
             string body = Json.Write(new Dictionary<string, object> { { "q", q }, { "source", from }, { "target", to }, { "format", "text" } });
             var headers = new Dictionary<string, string> { { "X-goog-api-key", key } };
-            HttpReply reply = http.PostJson("https://translation.googleapis.com/language/translate/v2", headers, body, 60000);
+            HttpReply reply = http.PostJson("https://translation.googleapis.com/language/translate/v2", headers, body, timeoutMs);
             if (reply.Status < 200 || reply.Status >= 300) throw new EngineException(MtHelpers.Fail(Name, reply, key));
             return MtHelpers.Parse(Name, () =>
             {
@@ -146,8 +149,11 @@ namespace RimBabel.Core
 
         public string Name { get { return "mymemory"; } }
 
-        public MyMemoryEngine(IHttp http, string email)
+        private readonly int timeoutMs;
+
+        public MyMemoryEngine(IHttp http, string email, int timeoutMs = EngineConfig.DefaultTimeoutSeconds * 1000)
         {
+            this.timeoutMs = timeoutMs;
             this.http = http; this.email = (email ?? "").Trim();
         }
 
@@ -162,7 +168,7 @@ namespace RimBabel.Core
                 if (System.Text.Encoding.UTF8.GetByteCount(texts[i]) > 500) continue;
                 string url = "https://api.mymemory.translated.net/get?q=" + Uri.EscapeDataString(texts[i])
                     + "&langpair=" + Uri.EscapeDataString(from + "|" + to) + (email.Length > 0 ? "&de=" + Uri.EscapeDataString(email) : "");
-                HttpReply reply = http.Get(url, new Dictionary<string, string>(), 30000);
+                HttpReply reply = http.Get(url, new Dictionary<string, string>(), timeoutMs);
                 if (reply.Status < 200 || reply.Status >= 300) throw new EngineException(MtHelpers.Fail(Name, reply, email));
                 result[i] = MtHelpers.Parse(Name, () =>
                 {
@@ -187,8 +193,11 @@ namespace RimBabel.Core
 
         public string Name { get { return "yandex"; } }
 
-        public YandexEngine(IHttp http, string key, string folder)
+        private readonly int timeoutMs;
+
+        public YandexEngine(IHttp http, string key, string folder, int timeoutMs = EngineConfig.DefaultTimeoutSeconds * 1000)
         {
+            this.timeoutMs = timeoutMs;
             if (string.IsNullOrWhiteSpace(key)) throw new ArgumentException("A Yandex API key is required.");
             if (string.IsNullOrWhiteSpace(folder)) throw new ArgumentException("A Yandex folder id is required.");
             this.http = http; this.key = key.Trim(); this.folder = folder.Trim();
@@ -203,7 +212,7 @@ namespace RimBabel.Core
                 { "sourceLanguageCode", from }, { "targetLanguageCode", to }, { "format", "PLAIN_TEXT" },
             });
             var headers = new Dictionary<string, string> { { "Authorization", "Api-Key " + key } };
-            HttpReply reply = http.PostJson("https://translate.api.cloud.yandex.net/translate/v2/translate", headers, body, 60000);
+            HttpReply reply = http.PostJson("https://translate.api.cloud.yandex.net/translate/v2/translate", headers, body, timeoutMs);
             if (reply.Status < 200 || reply.Status >= 300) throw new EngineException(MtHelpers.Fail(Name, reply, key));
             return MtHelpers.Parse(Name, () =>
             {

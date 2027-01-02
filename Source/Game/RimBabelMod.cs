@@ -153,7 +153,8 @@ namespace RimBabel.Game
             string author = AuthorName();
             Log.Message("[RimBabel] translating " + mod.Name + " into " + language + "...");
             Dialog_TranslationStatus.Result = TranslationStatus.Start(mod.Name, language);
-            Find.WindowStack.Add(new Dialog_TranslationStatus());
+            // A window left open from the previous run shows the new one: both read the same Result.
+            if (!Find.WindowStack.IsOpen<Dialog_TranslationStatus>()) Find.WindowStack.Add(new Dialog_TranslationStatus());
             PackageBuilder.TranslationJob job;
             try { job = PackageBuilder.Prepare(mod, language, author, settings, new WebHttp()); }
             catch (System.Exception ex)

@@ -96,11 +96,11 @@ namespace RimBabel.Core
             if (Problems(c).Count > 0) throw new InvalidOperationException("The engine settings are not complete: " + string.Join(", ", Problems(c).ConvertAll(p => p.ToString()).ToArray()));
             switch (c.Kind)
             {
-                case EngineKind.DeepL: return new DeepLEngine(http, c.DeepLKey);
-                case EngineKind.GoogleCloud: return new GoogleCloudEngine(http, c.GoogleKey);
+                case EngineKind.DeepL: return new DeepLEngine(http, c.DeepLKey, c.TimeoutSeconds * 1000);
+                case EngineKind.GoogleCloud: return new GoogleCloudEngine(http, c.GoogleKey, c.TimeoutSeconds * 1000);
                 case EngineKind.LibreTranslate: return new LibreTranslateEngine(http, c.LibreUrl, c.LibreKey, c.TimeoutSeconds * 1000);
-                case EngineKind.MyMemory: return new MyMemoryEngine(http, c.MyMemoryEmail);
-                case EngineKind.Yandex: return new YandexEngine(http, c.YandexKey, c.YandexFolder);
+                case EngineKind.MyMemory: return new MyMemoryEngine(http, c.MyMemoryEmail, c.TimeoutSeconds * 1000);
+                case EngineKind.Yandex: return new YandexEngine(http, c.YandexKey, c.YandexFolder, c.TimeoutSeconds * 1000);
                 case EngineKind.Anthropic: return new LlmEngine(http, LlmEngine.Kind.Anthropic, c.AnthropicKey.Trim(), c.AnthropicModel.Trim(), null, c.TimeoutSeconds * 1000);
                 default: return new LlmEngine(http, LlmEngine.Kind.OpenAiCompatible, (c.OpenAiKey ?? "").Trim(), c.OpenAiModel.Trim(), c.OpenAiUrl.Trim(), c.TimeoutSeconds * 1000);
             }

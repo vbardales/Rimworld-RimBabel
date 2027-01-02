@@ -238,8 +238,11 @@ namespace RimBabel.Core
 
         public string Name { get { return "deepl"; } }
 
-        public DeepLEngine(IHttp http, string key)
+        private readonly int timeoutMs;
+
+        public DeepLEngine(IHttp http, string key, int timeoutMs = EngineConfig.DefaultTimeoutSeconds * 1000)
         {
+            this.timeoutMs = timeoutMs;
             if (string.IsNullOrWhiteSpace(key)) throw new ArgumentException("A DeepL key is required.");
             this.http = http; this.key = key.Trim();
         }
@@ -260,7 +263,7 @@ namespace RimBabel.Core
             });
             var headers = new Dictionary<string, string> { { "Authorization", "DeepL-Auth-Key " + key } };
 
-            HttpReply reply = http.PostJson(host + "/v2/translate", headers, body, 60000);
+            HttpReply reply = http.PostJson(host + "/v2/translate", headers, body, timeoutMs);
             if (reply.Status < 200 || reply.Status >= 300)
                 throw new EngineException("deepl answered " + reply.Status + ": " + LlmEngine.Scrub(reply.Body, key));
 

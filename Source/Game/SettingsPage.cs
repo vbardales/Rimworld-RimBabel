@@ -139,7 +139,7 @@ namespace RimBabel.Game
             s.timeoutSeconds = EngineConfig.ClampTimeout(s.timeoutSeconds);
             Rect timeoutRow = l.GetRect(28f);
             Widgets.Label(timeoutRow.LeftPart(0.5f), "RimBabel.Settings.Timeout".Translate(s.timeoutSeconds));
-            s.timeoutSeconds = Mathf.RoundToInt(Widgets.HorizontalSlider(timeoutRow.RightPart(0.5f), s.timeoutSeconds, EngineConfig.MinTimeoutSeconds, EngineConfig.MaxTimeoutSeconds, middleAlignment: true));
+            s.timeoutSeconds = Mathf.RoundToInt(Widgets.HorizontalSlider(timeoutRow.RightPart(0.5f), s.timeoutSeconds, EngineConfig.MinTimeoutSeconds, EngineConfig.MaxTimeoutSeconds, middleAlignment: true, roundTo: 30f));
             TooltipHandler.TipRegion(timeoutRow, "RimBabel.Settings.TimeoutDesc".Translate());
 
             foreach (EngineProblem p in EngineFactory.Problems(s.ToConfig()))
