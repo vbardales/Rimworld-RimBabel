@@ -16,7 +16,7 @@ licence_file: LICENSE (identical copy in Mod/LICENSE)
 dependencies: none (re-verified 2026-10-11 at 1.1.0, tree 4019ad7, no change: new code reads other mods only as data through `LoadedModManager.RunningModsListForReading`, adds no reference to a mod assembly; first verified 2026-10-07: no modDependencies, loadAfter or incompatibleWith in About.xml; Source references only the game through Krafs.Rimworld.Ref, no Harmony, no other mod; RIMMSQOL is an optional customization mod that may reveal the shortcut, nothing in the code names it; no LoadFolders.xml needed for a single 1.6 version)
 showcase:     unchecked
 settings_audit: partial
-tested_1_7:   partial  # English, 2027-01-02: large mod 2 of 2 (d06b22d); 02, 04, 09 25 of 26 (ticket cb58), the failing radio click was the test itself, fixed in ff3f3e7, replay ca7d queued
+tested_1_7:   partial  # English, 2027-01-02: large mod 2 of 2 (d06b22d); 02, 04, 09 25 of 26 (ticket cb58), the failing radio click was the test itself, fixed in ff3f3e7, replay 128b queued (02 and 09)
 tested_on:    2026-11-04 (ticket 20261103-073748-478-d5fe, filter 02-settings, tree 270c20c: 11 of 11 passed; evidence Tests/Pickle/Inbox/settings-270c20c, to minify into Evidence). Earlier 2026-10-11 (Pickle final runs of 1.1.0 on tree f3043d0, Source unchanged since the 1.1.0 code: English and French, default pass 28 scenarios 22 played 6 skipped, avec-rimmsqol pass 3 of 3, all green; evidence docs/runs/evidence-1.1.0/final-*)
 workshop:      item 3814129753 (public; 1.0.1 sent by CI run 38072465989, tag v1.0.1, SHA 7a506da6c9dc970897b2e027992f85660d143126, manifest 4567641811929016102; 1.0.0 by run 38041633893)
 echo_review_sha: 161e5fb24cd2d72e40d1517acb7b260c25f8735d
