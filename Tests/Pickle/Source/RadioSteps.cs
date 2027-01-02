@@ -23,8 +23,10 @@ namespace RimBabel.PickleSteps
         public void TagRadios(PickleContext ctx)
         {
             if (harmony != null) return;
+            // The longest overload draws; the shorter ones only call it, and the 1.7 runtime inlines them, so a patch there never runs.
             MethodInfo radio = typeof(Listing_Standard).GetMethods(BindingFlags.Instance | BindingFlags.Public)
-                .FirstOrDefault(m => m.Name == "RadioButton" && m.GetParameters().Length > 1 && m.GetParameters()[0].ParameterType == typeof(string));
+                .Where(m => m.Name == "RadioButton" && m.GetParameters().Length > 1 && m.GetParameters()[0].ParameterType == typeof(string))
+                .OrderByDescending(m => m.GetParameters().Length).FirstOrDefault();
             ctx.Require(radio != null, "Listing_Standard has no RadioButton(string, bool, ...) in this game version");
             harmony = new Harmony("nelim.rimbabel.pickle.radios");
             harmony.Patch(radio, postfix: new HarmonyMethod(typeof(RadioSteps).GetMethod("Tag", BindingFlags.Static | BindingFlags.NonPublic)));
