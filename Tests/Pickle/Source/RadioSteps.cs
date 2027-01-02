@@ -19,11 +19,18 @@ namespace RimBabel.PickleSteps
     {
         private static Harmony harmony;
 
+        /// <summary>
+        /// Before the first scenario, so before the page is ever drawn: the 1.7 runtime inlines the radio methods into
+        /// callers that already ran a while, and a patch laid after that never runs (tickets cb58 and 128b).
+        /// </summary>
+        [BeforeScenario]
+        public void TagRadiosEarly(PickleContext ctx) => TagRadios(ctx);
+
         [Given("RimBabel: the radio buttons of the settings page can be clicked")]
         public void TagRadios(PickleContext ctx)
         {
             if (harmony != null) return;
-            // The longest overload draws; the shorter ones only call it, and the 1.7 runtime inlines them, so a patch there never runs.
+            // The longest overload draws; the shorter ones only call it.
             MethodInfo radio = typeof(Listing_Standard).GetMethods(BindingFlags.Instance | BindingFlags.Public)
                 .Where(m => m.Name == "RadioButton" && m.GetParameters().Length > 1 && m.GetParameters()[0].ParameterType == typeof(string))
                 .OrderByDescending(m => m.GetParameters().Length).FirstOrDefault();
