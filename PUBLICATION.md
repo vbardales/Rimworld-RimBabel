@@ -94,6 +94,23 @@ The register is `WORKSHOP_COMMENTS.md` (key: the recipient's Workshop id). Pickl
 
 Each `### <version>` heading is followed by a fenced block whose first line is BBCode carrying that exact version (`[b]x.y.z[/b]`); the CI reads the block and refuses one that does not carry the version of its heading. `0.1.0` was the prepublication (a private item, no note). The notes sent are in `docs/runs/posted-1.0.0.md` and `docs/runs/posted-1.0.1.md`.
 
+### 1.1.0
+
+```
+[b]1.1.0[/b]
+
+[list]
+[*]RimWorld 1.7 is now supported.
+[*]The result of a translation is shown in a window: where the files are, or why it stopped.
+[*]The time allowed for an answer can be set from 30 seconds to one hour (5 minutes by default), for slow or local servers.
+[*]Translations you already have installed are kept as they are, and cost nothing.
+[*]The mods you translate can be written in another language than English.
+[*]One dictionary can be shared by every mod you translate, and one translation mod can hold them all.
+[*]A button fills in the Mistral free plan. You still bring your own key.
+[*]Fixed: the settings page went blank with some engines.
+[/list]
+```
+
 Template for the next version:
 
 ### x.y.z

@@ -6,8 +6,11 @@ This file serves the repository and the writing of Steam patch notes; RimWorld d
 
 ## [Unreleased]
 
+## [1.1.0] - 2027-01-02
+
 ### Added
 
+- RimWorld 1.7 support. Nothing changes on 1.6.
 - A request timeout setting (30-3600 s, 300 s by default) replaces the fixed 120 s wait of the LLM and LibreTranslate engines; on expiry the error names the wait, and the result of a translation (start, success with the folder, a stopped run with its cause, failure, an engine not set up, a translation already running) is shown in a small window as well as in the log.
 - A "Mistral (free tier)" button next to the Ollama one fills in Mistral's address and a model its free plan accepts. You still bring your own key.
 - Translations you already have installed for a mod (a Languages folder in your language) are taken as human work before the engine is asked, so they are never overwritten and cost nothing. A setting turns it off, and a developer-menu entry, "Import an installed translation into a package...", does it without any engine. A package that uses such texts cannot be published until the licence of that translation is checked.
